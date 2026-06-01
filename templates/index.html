@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio — Calculadora IP CIDR y VLSM{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Calculadora IP (CIDR) y VLSM</h1>
+  <p class="lead">
+    Herramienta web para calcular subredes, rangos de direcciones, broadcast,
+    máscaras de red y asignaciones VLSM con ejemplos contextualizados.
+  </p>
+</section>
+
+<section class="cards-grid">
+  <article class="info-card">
+    <h2>Calculadora CIDR</h2>
+    <p>
+      Calcula red, broadcast, rango de hosts, wildcard mask y representación
+      binaria a partir de una IP y su máscara (notación /24 o decimal).
+    </p>
+    <a href="{{ url_for('cidr') }}">Ir a CIDR →</a>
+  </article>
+  <article class="info-card">
+    <h2>Calculadora VLSM</h2>
+    <p>
+      Divide una red en subredes de tamaño variable según los hosts requeridos
+      por cada segmento, optimizando el espacio de direcciones.
+    </p>
+    <a href="{{ url_for('vlsm') }}">Ir a VLSM →</a>
+  </article>
+</section>
+
+<section class="scenarios-section">
+  <h2>Escenarios contextualizados</h2>
+  <p class="section-desc">
+    Ejemplos reales que puedes cargar directamente en la calculadora VLSM
+    o CIDR para ver cómo se aplican los conceptos en contexto.
+  </p>
+  <div class="cards-grid">
+    {% for s in scenarios %}
+    <article class="scenario-card">
+      <h3>{{ s.titulo }}</h3>
+      <p>{{ s.descripcion }}</p>
+      <p class="scenario-meta">
+        Red base: <code>{{ s.red_base }}/{{ s.prefijo }}</code>
+      </p>
+      <div class="scenario-actions">
+        <a href="{{ url_for('vlsm', scenario=s.id) }}" class="btn btn-sm">Cargar en VLSM</a>
+        <a href="{{ url_for('cidr', scenario=s.id) }}" class="btn btn-sm btn-outline">Ver en CIDR</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

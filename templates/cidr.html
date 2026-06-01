@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Calculadora CIDR{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{{ url_for('index') }}">← Volver al inicio</a></p>
+<h1>Calculadora IP (CIDR)</h1>
+<p class="section-desc">
+  Introduce una dirección IP y su máscara de red en notación CIDR (/24) o decimal (255.255.255.0).
+  Opcionalmente, una segunda máscara para diseñar sub- o superredes.
+</p>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="calc-form" id="cidr-form">
+  <div class="form-row">
+    <label for="ip">Dirección IP</label>
+    <input type="text" id="ip" name="ip" value="{{ form.ip }}" placeholder="192.168.0.1" required>
+  </div>
+  <div class="form-row">
+    <label for="mascara">Máscara de red</label>
+    <input type="text" id="mascara" name="mascara" value="{{ form.mascara }}" placeholder="/24 o 255.255.255.0" required>
+  </div>
+  <div class="form-row">
+    <label for="mascara_secundaria">Máscara secundaria (opcional)</label>
+    <input type="text" id="mascara_secundaria" name="mascara_secundaria" value="{{ form.mascara_secundaria }}" placeholder="/26 para subred">
+  </div>
+  <button type="submit" class="btn btn-primary">Calcular</button>
+</form>
+
+<div class="scenario-chips">
+  <span>Ejemplos:</span>
+  {% for s in scenarios %}
+  <a href="{{ url_for('cidr', scenario=s.id) }}" class="chip">{{ s.titulo }}</a>
+  {% endfor %}
+</div>
+
+{% if resultado %}
+<section class="results">
+  <h2>Resultados</h2>
+
+  {% if resultado.es_privada %}
+  <div class="alert alert-info">Red privada según RFC 1918 — {{ resultado.clase_info }}</div>
+  {% endif %}
+
+  <table class="results-table">
+    <tbody>
+      <tr>
+        <th>Dirección IP</th>
+        <td>{{ resultado.ip }}</td>
+        <td class="binary mono">{{ resultado.ip_binaria }}</td>
+      </tr>
+      <tr>
+        <th>Máscara</th>
+        <td>{{ resultado.mascara_decimal }} = /{{ resultado.prefijo }}</td>
+        <td class="binary mono">{{ resultado.mascara_binaria }}</td>
+      </tr>
+      <tr>
+        <th>Wildcard</th>
+        <td>{{ resultado.wildcard }}</td>
+        <td class="binary mono">{{ resultado.wildcard_binaria }}</td>
+      </tr>
+      <tr>
+        <th>Red</th>
+        <td colspan="2"><strong>{{ resultado.red_cidr }}</strong></td>
+      </tr>
+      <tr>
+        <th>Host mínimo</th>
+        <td colspan="2">{{ resultado.host_min }}</td>
+      </tr>
+      <tr>
+        <th>Host máximo</th>
+        <td colspan="2">{{ resultado.host_max }}</td>
+      </tr>
+      <tr>
+        <th>Broadcast</th>
+        <td colspan="2">{{ resultado.broadcast }}</td>
+      </tr>
+      <tr>
+        <th>Hosts utilizables</th>
+        <td colspan="2">{{ resultado.hosts }}</td>
+      </tr>
+      <tr>
+        <th>Total direcciones</th>
+        <td colspan="2">{{ resultado.total_direcciones }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  {% if resultado.secundario %}
+  <h3>Sub/Superred (máscara secundaria /{{ resultado.secundario.prefijo }})</h3>
+  <p class="section-desc">Tipo: {{ resultado.secundario.tipo }}</p>
+  <table class="results-table">
+    <tbody>
+      <tr><th>Red</th><td>{{ resultado.secundario.red_cidr }}</td></tr>
+      <tr><th>Máscara</th><td>{{ resultado.secundario.mascara_decimal }}</td></tr>
+      <tr><th>Broadcast</th><td>{{ resultado.secundario.broadcast }}</td></tr>
+      <tr><th>Rango hosts</th><td>{{ resultado.secundario.host_min }} – {{ resultado.secundario.host_max }}</td></tr>
+      <tr><th>Hosts</th><td>{{ resultado.secundario.hosts }}</td></tr>
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

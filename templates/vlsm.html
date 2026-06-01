@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Calculadora VLSM{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{{ url_for('index') }}">← Volver al inicio</a></p>
+<h1>Calculadora VLSM</h1>
+<p class="section-desc">
+  Introduce la red base y las subredes con sus hosts requeridos.
+  Las subredes se asignan de mayor a menor demanda para optimizar el espacio.
+</p>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" class="calc-form" id="vlsm-form">
+  <div class="form-row-group">
+    <div class="form-row">
+      <label for="red_base">Dirección de red</label>
+      <input type="text" id="red_base" name="red_base" value="{{ form.red_base }}" placeholder="192.168.1.0" required>
+    </div>
+    <div class="form-row form-row-sm">
+      <label for="prefijo">Prefijo</label>
+      <input type="number" id="prefijo" name="prefijo" value="{{ form.prefijo }}" min="1" max="32" required>
+    </div>
+  </div>
+
+  <fieldset class="subredes-fieldset">
+    <legend>Subredes requeridas</legend>
+    <div id="subredes-container">
+      {% for s in form.subredes %}
+      <div class="subred-row">
+        <input type="text" name="subred_nombre" value="{{ s.nombre }}" placeholder="Nombre (ej. Servidores)">
+        <input type="number" name="subred_hosts" value="{{ s.hosts }}" min="1" placeholder="Hosts" required>
+        <button type="button" class="btn btn-sm btn-danger btn-remove-row" title="Eliminar">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" id="add-subred" class="btn btn-sm btn-outline">+ Añadir subred</button>
+  </fieldset>
+
+  <button type="submit" class="btn btn-primary">Calcular VLSM</button>
+</form>
+
+<div class="scenario-chips">
+  <span>Cargar escenario:</span>
+  {% for s in scenarios %}
+  <a href="{{ url_for('vlsm', scenario=s.id) }}" class="chip">{{ s.titulo }}</a>
+  {% endfor %}
+</div>
+
+{% if resultado %}
+<section class="results">
+  <h2>Asignación VLSM — {{ resultado.red_base }}</h2>
+
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="summary-label">Hosts solicitados</span>
+      <span class="summary-value">{{ resultado.resumen.total_hosts_solicitados }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Direcciones usadas</span>
+      <span class="summary-value">{{ resultado.resumen.total_direcciones_usadas }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Disponibles en red base</span>
+      <span class="summary-value">{{ resultado.resumen.total_direcciones_disponibles }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Espacio sobrante</span>
+      <span class="summary-value">{{ resultado.resumen.espacio_sobrante }}</span>
+    </div>
+  </div>
+
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>Subred</th>
+        <th>Hosts req.</th>
+        <th>Red</th>
+        <th>Máscara</th>
+        <th>Broadcast</th>
+        <th>Rango usable</th>
+        <th>Capacidad</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in resultado.subredes %}
+      <tr>
+        <td><strong>{{ s.nombre }}</strong></td>
+        <td>{{ s.hosts_requeridos }}</td>
+        <td>{{ s.red }} <span class="muted">/{{ s.prefijo }}</span></td>
+        <td>{{ s.mascara }}</td>
+        <td>{{ s.broadcast }}</td>
+        <td>{{ s.host_min }} – {{ s.host_max }}</td>
+        <td>{{ s.hosts_disponibles }} <span class="muted">(−{{ s.desperdicio }})</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <section class="step-by-step">
+    <h3>Explicación paso a paso</h3>
+    <ol class="steps-list">
+      {% for paso in resultado.pasos %}
+      <li>{{ paso }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('add-subred')?.addEventListener('click', function () {
+    const container = document.getElementById('subredes-container');
+    const row = document.createElement('div');
+    row.className = 'subred-row';
+    row.innerHTML = `
+      <input type="text" name="subred_nombre" placeholder="Nombre (ej. Servidores)">
+      <input type="number" name="subred_hosts" min="1" placeholder="Hosts" required>
+      <button type="button" class="btn btn-sm btn-danger btn-remove-row" title="Eliminar">×</button>
+    `;
+    container.appendChild(row);
+  });
+</script>
+{% endblock %}
